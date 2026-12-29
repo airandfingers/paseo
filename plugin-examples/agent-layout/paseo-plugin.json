@@ -1,0 +1,6 @@
+{
+  "id": "agent-layout",
+  "name": "Agent layout",
+  "description": "Let a selected agent inspect and reorder tabs, projects, workspaces and pins in this window.",
+  "requirements": { "paseo": ">=0.23.1" }
+}

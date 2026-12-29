@@ -58,6 +58,7 @@ import {
   type SidebarViewSelectionStore,
 } from "./sidebar-view/selection";
 import { emptyPluginContributions } from "./empty-contributions";
+import { createPluginSidebarOrder } from "./sidebar-order";
 
 const CONTRIBUTION_ID = /^[a-z][a-z0-9-]*$/;
 const PANEL_LOCATIONS = ["workspace", "explorer"] as const;
@@ -438,6 +439,7 @@ export function runPluginClientBundle(
   const pluginContext: PluginClientContext = {
     ...runtime,
     sidebarView,
+    sidebarOrder: createPluginSidebarOrder(installation.serverId, () => stopped),
     addSettingsScreen(contribution) {
       const screenId = requireId(contribution.id, "settings screen id");
       if (settingsScreenIds.has(screenId))

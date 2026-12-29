@@ -325,6 +325,37 @@ afterEach(() => {
   seedSessionHosts([]);
 });
 
+describe("reordering open tabs", () => {
+  it("keeps selection, pane placement and unsaved work intact", () => {
+    const layout = handle();
+    const first = layout.open(file("a.ts"));
+    const second = layout.open(file("b.ts"));
+    setModified(first.tabId, true);
+    const other = layout.open(file("c.ts"), { placement: { type: "beside" } });
+    const before = layout.get();
+    const main = before.panes[0];
+    const order = main.tabIds.toReversed();
+    layout.reorderTabs(main.id, order);
+    expect(layout.get().panes).toEqual([{ ...main, tabIds: order }, before.panes[1]]);
+    expect(layout.get().focusedTabId).toBe(other.tabId);
+    expect(main.activeTabId).toBe(second.tabId);
+    expect(tab(layout, first.tabId).modified).toBe(true);
+  });
+
+  it("rejects missing panes and incomplete, duplicated or foreign ids without changing the layout", () => {
+    const layout = handle();
+    const a = layout.open(file("a.ts"));
+    layout.open(file("b.ts"));
+    const before = layout.get();
+    const { id, tabIds: order } = before.panes[0];
+    expect(() => layout.reorderTabs("gone", order)).toThrow(/does not exist/);
+    for (const invalid of [order.slice(1), order.map(() => a.tabId), [...order.slice(1), "gone"]]) {
+      expect(() => layout.reorderTabs(id, invalid)).toThrow(/exactly once/);
+    }
+    expect(layout.get()).toBe(before);
+  });
+});
+
 describe("reading the layout", () => {
   it("describes a workspace nobody has arranged, with the Explorer hidden", () => {
     const layout = handle();
