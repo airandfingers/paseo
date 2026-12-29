@@ -43,14 +43,23 @@ const styles = StyleSheet.create((theme) => ({
   },
 }));
 
-export function FileHtmlPreview({ html, testID }: { html: string; testID?: string }) {
+export function FileHtmlPreview({
+  html,
+  fragment,
+  testID,
+}: {
+  html: string;
+  fragment?: string;
+  testID?: string;
+}) {
   const { t } = useTranslation();
   // A document URL lets the browser resolve fragment links within the preview.
   // srcDoc would inherit the app URL and navigate the frame back into Paseo.
-  const source = useMemo(
+  const documentUrl = useMemo(
     () => `data:text/html;charset=utf-8,${encodeURIComponent(withPreviewCsp(html))}`,
     [html],
   );
+  const source = fragment ? `${documentUrl}#${encodeURIComponent(fragment)}` : documentUrl;
   if (source.length > MAX_DESKTOP_PREVIEW_URL_LENGTH && isElectronRuntime()) {
     return (
       <View role="status" style={styles.status}>

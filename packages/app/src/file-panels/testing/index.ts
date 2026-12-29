@@ -20,7 +20,7 @@ export function registerMarkdownTabWithTwoChoices(identity: PanelInstanceIdentit
   choice.observe({
     targetKey: path,
     presentable: true,
-    lineNavigation: null,
+    builtinNavigation: null,
     resolution: resolveFilePanel({
       file: { path, kind: "text" },
       candidates,

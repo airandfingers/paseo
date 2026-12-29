@@ -93,9 +93,8 @@ export async function resolveInlinePathDestination(input: {
   const resolved = normalizeInlinePathTarget(resolvedTarget.path, workspaceRoot);
   if (!resolved?.file) return null;
   const location = normalizeWorkspaceFileLocation({
+    ...resolvedTarget,
     path: input.preserveResolvedFilePath ? resolvedTarget.path : resolved.file,
-    lineStart: resolvedTarget.lineStart,
-    lineEnd: resolvedTarget.lineEnd,
   });
   return location ? { kind: "file", location } : null;
 }

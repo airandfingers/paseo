@@ -6,8 +6,8 @@ export interface FilePanelChoiceSource<Candidate extends FilePanelCandidate> {
   resolution: FilePanelResolution<Candidate> | null;
   /** The tab is on screen, so a picker shown now is seen over the panel it chooses for. */
   presentable: boolean;
-  /** Identifies the tab's latest request to show a line, or null when it targets no line. */
-  lineNavigation: number | null;
+  /** The latest request to reveal a source line or preview fragment in a built-in panel. */
+  builtinNavigation: number | null;
 }
 
 export interface FilePanelPickerState<Candidate> {
@@ -62,8 +62,7 @@ const EMPTY: FilePanelChoiceSnapshot<never> = {
  *
  * A tab open is one target in one tab: the picker is offered at most once per open, the first
  * time the tab is on screen with a plugin panel among several candidates and nothing remembered.
- * Built-in panels alone never ask. A line target opens the file's built-in panel, which shows
- * lines, the way "Open with…" does.
+ * Built-in panels alone never ask. A line or fragment target opens the file's built-in panel.
  * Retargeting the tab starts a new open. Choices made here apply to this tab; only "Don't ask me
  * again" and "Always use" write the association every later open reads.
  */
@@ -71,9 +70,9 @@ export class FilePanelChoiceModel<Candidate extends FilePanelCandidate> {
   private readonly listeners = new Set<() => void>();
   private snapshot: FilePanelChoiceSnapshot<Candidate> = EMPTY;
   private asked = false;
-  private openedLineNavigation: number | null = null;
-  /** A line target arrived before the file resolved; it opens the built-in once it does. */
-  private lineTargetPending = false;
+  private openedBuiltinNavigation: number | null = null;
+  /** A target arrived before the file resolved. Open the built-in once it does. */
+  private builtinTargetPending = false;
 
   constructor(private readonly deps: FilePanelChoiceDeps) {}
 
@@ -88,16 +87,19 @@ export class FilePanelChoiceModel<Candidate extends FilePanelCandidate> {
     let current = this.snapshot;
     if (source.targetKey !== current.targetKey) {
       this.asked = false;
-      this.openedLineNavigation = null;
-      this.lineTargetPending = false;
+      this.openedBuiltinNavigation = null;
+      this.builtinTargetPending = false;
       current = { ...EMPTY, targetKey: source.targetKey };
     }
-    if (source.lineNavigation !== null && source.lineNavigation !== this.openedLineNavigation) {
-      this.openedLineNavigation = source.lineNavigation;
-      this.lineTargetPending = true;
+    if (
+      source.builtinNavigation !== null &&
+      source.builtinNavigation !== this.openedBuiltinNavigation
+    ) {
+      this.openedBuiltinNavigation = source.builtinNavigation;
+      this.builtinTargetPending = true;
     }
-    if (this.lineTargetPending && source.resolution) {
-      this.lineTargetPending = false;
+    if (this.builtinTargetPending && source.resolution) {
+      this.builtinTargetPending = false;
       const builtin = source.resolution.candidates.find((candidate) => candidate.builtin);
       if (builtin) current = { ...current, chosenPanelId: builtin.id, picker: null };
     }

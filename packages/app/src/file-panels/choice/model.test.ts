@@ -20,7 +20,7 @@ const source = sourceFilePanel.id;
 function openTab(
   associations: Record<string, string>,
   candidates: FilePanelCandidate[] = [...filePanelCatalog([rich])],
-  options: { presentable?: boolean; path?: string; lineNavigation?: number | null } = {},
+  options: { presentable?: boolean; path?: string; builtinNavigation?: number | null } = {},
 ) {
   const model = new FilePanelChoiceModel<FilePanelCandidate>({
     remember(selectorKey, panelId) {
@@ -30,7 +30,7 @@ function openTab(
   });
   let targetKey = `/repo:${options.path ?? "notes.md"}`;
   let presentable = options.presentable ?? true;
-  let lineNavigation = options.lineNavigation ?? null;
+  let builtinNavigation = options.builtinNavigation ?? null;
   const resolve = () =>
     resolveFilePanel({
       file: { path: targetKey.split(":")[1]!, kind: "text" },
@@ -40,7 +40,7 @@ function openTab(
     });
   // Like the hook: observe, then render what the model's choice resolves to.
   const render = () => {
-    model.observe({ targetKey, resolution: resolve(), presentable, lineNavigation });
+    model.observe({ targetKey, resolution: resolve(), presentable, builtinNavigation });
     return resolve().panel?.id ?? null;
   };
   render();
@@ -58,7 +58,7 @@ function openTab(
       return render();
     },
     navigateToLine(revision: number) {
-      lineNavigation = revision;
+      builtinNavigation = revision;
       return render();
     },
   };
@@ -138,7 +138,7 @@ describe("FilePanelChoiceModel", () => {
   });
 
   it("opens the built-in panel for a line target without asking, and again on each new one", () => {
-    const tab = openTab({ "ext:md": rich.id }, undefined, { lineNavigation: 1 });
+    const tab = openTab({ "ext:md": rich.id }, undefined, { builtinNavigation: 1 });
     expect(tab.panel()).toBe(markdown);
     expect(tab.picker()).toBeNull();
 
@@ -157,7 +157,7 @@ describe("FilePanelChoiceModel", () => {
   });
 
   it("opens the built-in panel for the same line target in a retargeted tab", () => {
-    const tab = openTab({}, undefined, { lineNavigation: 1 });
+    const tab = openTab({}, undefined, { builtinNavigation: 1 });
     tab.model.openWith(rich.id);
     expect(tab.retarget("other.md")).toBe(markdown);
   });

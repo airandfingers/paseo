@@ -67,7 +67,7 @@ const PATH_NON_ASCII = formatCharacterRanges(
 const PATH_CHARACTER = String.raw`[a-zA-Z0-9${PATH_NON_ASCII}_@.%+-]`;
 const PATH_LETTER = String.raw`[a-zA-Z]`;
 const PATH_SEGMENT = String.raw`${PATH_CHARACTER}*[a-zA-Z0-9${PATH_NON_ASCII}_@%+-]`;
-const LINE_SUFFIX = String.raw`(?::\d+(?::\d+)?(?:-\d+(?::\d+)?)?)?`;
+const PATH_SUFFIX = String.raw`(?::\d+(?::\d+)?(?:-\d+(?::\d+)?)?|#${PATH_SEGMENT})?`;
 const FILE_EXTENSIONS = [...ASSISTANT_FILE_EXTENSIONS]
   .map((extension) => extension.replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`))
   .join("|");
@@ -87,14 +87,14 @@ const KOREAN_PARTICLE =
 // Escape the literal endings inside String.raw so minifiers never emit raw UTF-8
 // bytes that defeat V8's zero-copy external one-byte bundle mmap.
 const KOREAN_ENDING = String.raw`(?:${KOREAN_PARTICLE}{1,3}(?:\uC785\uB2C8\uB2E4|\uC774\uB2E4)?|\uC785\uB2C8\uB2E4|\uC774\uB2E4)`;
-const FILE_BEFORE_PARTICLE = String.raw`${PATH_PREFIX}?(?:${PATH_SEGMENT}[\\/])*${FILE_NAME}${LINE_SUFFIX}(?=${KOREAN_ENDING}${PATH_END})`;
+const FILE_BEFORE_PARTICLE = String.raw`${PATH_PREFIX}?(?:${PATH_SEGMENT}[\\/])*${FILE_NAME}${PATH_SUFFIX}(?=${KOREAN_ENDING}${PATH_END})`;
 
 function createTextPattern(path: string, forgeReferencePattern?: string): RegExp {
   // Forge references come before paths so `group/project#12` is not read as a path.
   const forgeReference = forgeReferencePattern ? `|${forgeReferencePattern}` : "";
   // The native adapter mistakes a literal + in lookbehind for a quantifier; use its hex escape.
   return new RegExp(
-    String.raw`(?:${BARE_URL}${forgeReference}|(?<![a-zA-Z0-9${PATH_NON_ASCII}_@.%\x2b~:/\\-])(?:${FILE_BEFORE_PARTICLE}|(?:${path}|${FILE_NAME})${LINE_SUFFIX}${PATH_END}))`,
+    String.raw`(?:${BARE_URL}${forgeReference}|(?<![a-zA-Z0-9${PATH_NON_ASCII}_@.%\x2b~:/\\-])(?:${FILE_BEFORE_PARTICLE}|(?:${path}|${FILE_NAME})${PATH_SUFFIX}${PATH_END}))`,
     "g",
   );
 }

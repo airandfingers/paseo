@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { parseMarkdownPreviewDocument } from "./document";
+import { markdownHeadingIndex, parseMarkdownPreviewDocument } from "./document";
+
+describe("markdownHeadingIndex", () => {
+  const headings = ["Intro", "What's new?", "What's new?", "What's new?-1", "第二章 — Index"];
+
+  it.each([
+    ["whats-new", 1],
+    ["whats-new-1", 2],
+    ["whats-new-1-1", 3],
+    ["第二章--index", 4],
+    ["missing", -1],
+  ] as const)("resolves #%s in document order", (fragment, index) => {
+    expect(markdownHeadingIndex(headings, fragment)).toBe(index);
+  });
+});
 
 describe("parseMarkdownPreviewDocument", () => {
   it("separates YAML front matter from the Markdown body", () => {

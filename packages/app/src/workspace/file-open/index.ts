@@ -7,6 +7,8 @@ export interface WorkspaceFileLocation {
   path: string;
   lineStart?: number;
   lineEnd?: number;
+  /** Decoded document fragment, without the leading #. */
+  fragment?: string;
 }
 
 export type WorkspaceFileTabTarget = { kind: "file" } & WorkspaceFileLocation;
@@ -32,6 +34,7 @@ export function normalizeWorkspaceFileLocation(
   const lineEnd = normalizeLineNumber(location.lineEnd);
   return {
     path,
+    ...(!lineStart && location.fragment ? { fragment: location.fragment } : {}),
     ...(lineStart ? { lineStart } : {}),
     ...(lineStart && lineEnd && lineEnd >= lineStart ? { lineEnd } : {}),
   };
@@ -42,7 +45,10 @@ export function workspaceFileLocationsEqual(
   right: WorkspaceFileLocation,
 ): boolean {
   return (
-    left.path === right.path && left.lineStart === right.lineStart && left.lineEnd === right.lineEnd
+    left.path === right.path &&
+    left.fragment === right.fragment &&
+    left.lineStart === right.lineStart &&
+    left.lineEnd === right.lineEnd
   );
 }
 

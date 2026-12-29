@@ -47,6 +47,26 @@ it("preserves explicit directory destinations and file line references", async (
   ).resolves.toEqual({ kind: "file" });
 });
 
+it.each([
+  ["file:///tmp/review%20notes.html#item-42", "/tmp/review notes.html", "item-42"],
+  ["/tmp/plan.html#Part%202", "/tmp/plan.html", "Part 2"],
+  ["/tmp/plan.html#part:2", "/tmp/plan.html", "part:2"],
+  ["sandbox:/repo/plan.html#details", "plan.html", "details"],
+  ["./docs/guide.md#next-steps", "docs/guide.md", "next-steps"],
+  ["pages/a%23b.htm#part:2", "pages/a#b.htm", "part:2"],
+])("opens %s with the fragment separate from the filesystem path", async (href, file, fragment) => {
+  const { classifyForResolution } = await import("./resolver");
+  const { resolveInlinePathDestination } = await import("./path-open");
+  const workspaceRoot = "/repo";
+  const resolution = classifyForResolution({ href }, { workspaceRoot });
+  if (resolution.kind !== "resolved" || resolution.value.kind !== "file") {
+    throw new Error("Expected an explicit file link");
+  }
+  await expect(
+    resolveInlinePathDestination({ target: resolution.value.target, workspaceRoot, client: null }),
+  ).resolves.toEqual({ kind: "file", location: { path: file, fragment } });
+});
+
 it("keeps unavailable probes and external paths on the existing file-open path", async () => {
   for (const file of ["Makefile", "/external/folder", "C:/external/folder"]) {
     await expect(

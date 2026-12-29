@@ -333,6 +333,66 @@ test.describe("Assistant file links", () => {
     }
   });
 
+  test("reveals linked sections in HTML and Markdown, including repeated links", async ({
+    page,
+  }) => {
+    const session = await seedMockAgentWorkspace({
+      repoPrefix: "file-fragments-",
+      title: "Document links",
+      initialPrompt: "Show the links",
+      featureValues: {
+        mockAssistantResponse: [
+          "[Details](plan.html#details)",
+          "[Summary](plan.html#summary)",
+          "[Source](plan.html#L2)",
+          "[Next steps](notes.md#next-steps-1)",
+        ].join(" "),
+      },
+      repo: {
+        files: [
+          {
+            path: "plan.html",
+            content: [
+              "<!doctype html>",
+              '<h1 id="summary">Summary</h1>',
+              '<div style="height:300vh"></div>',
+              '<h2 id="details">Details</h2>',
+            ].join("\n"),
+          },
+          {
+            path: "notes.md",
+            content: "## Next steps!\n\n" + "Paragraph.\n\n".repeat(100) + "## Next steps!",
+          },
+        ],
+      },
+    });
+    try {
+      await openAgentRoute(page, session);
+      const preview = page.frameLocator('[data-testid="file-html-preview"]');
+      const details = preview.getByRole("heading", { name: "Details" });
+      await openAssistantMarkdownLink(page, "Source");
+      await expect(page.getByLabel("Line 2, column 1")).toBeVisible();
+      for (const name of ["Details", "Summary", "Details"]) {
+        await returnToAssistant(page, session.agentId);
+        await openAssistantMarkdownLink(page, name);
+        await expect(preview.getByRole("heading", { name })).toBeInViewport();
+      }
+      await details.evaluate(() => window.scrollTo(0, 0));
+      await expect(details).not.toBeInViewport();
+      await returnToAssistant(page, session.agentId);
+      await openAssistantMarkdownLink(page, "Details");
+      await expect(details).toBeInViewport();
+
+      await returnToAssistant(page, session.agentId);
+      await openAssistantMarkdownLink(page, "Next steps");
+      const headings = page.getByTestId("markdown-preview-frame").getByRole("heading");
+      await expect(headings.nth(1)).toBeInViewport();
+      await expect(headings.first()).not.toBeInViewport();
+    } finally {
+      await session.cleanup();
+    }
+  });
+
   test("opens an HTML line target as source", async ({ page }) => {
     const target = "plan.html:2";
     const session = await seedAgentWithFileLink({

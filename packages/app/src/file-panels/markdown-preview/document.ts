@@ -12,6 +12,27 @@ export interface MarkdownPreviewDocument {
 
 const FRONT_MATTER_PATTERN = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 
+/** Use rendered text so formatting and code fences cannot create spurious heading targets. */
+export function markdownHeadingIndex(headings: readonly string[], fragment: string): number {
+  const target = fragment.toLowerCase().replaceAll(" ", "-");
+  const occurrences = new Map<string, number>();
+  return headings.findIndex((heading) => {
+    const base = heading
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, "")
+      .replaceAll(" ", "-");
+    let slug = base;
+    let suffix = occurrences.get(base) ?? 0;
+    while (occurrences.has(slug)) {
+      suffix += 1;
+      slug = base + "-" + suffix;
+    }
+    occurrences.set(base, suffix);
+    occurrences.set(slug, 0);
+    return slug === target;
+  });
+}
+
 export function parseMarkdownPreviewDocument(source: string): MarkdownPreviewDocument {
   const match = FRONT_MATTER_PATTERN.exec(source);
   if (!match) {

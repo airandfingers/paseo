@@ -58,6 +58,7 @@ export type AssistantFileLinkInspection =
 interface AssistantFileLinkLookupKey {
   query: string;
   path: string;
+  fragment: string | null;
   lineStart: number | null;
   lineEnd: number | null;
 }
@@ -396,6 +397,7 @@ function assistantFileLinkQueryKey(input: {
     {
       query: input.resolution.ambiguousQuery,
       path: input.resolution.target.path,
+      fragment: input.resolution.target.fragment ?? null,
       lineStart: input.resolution.target.lineStart ?? null,
       lineEnd: input.resolution.target.lineEnd ?? null,
     },
