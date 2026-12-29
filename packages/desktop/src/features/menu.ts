@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
 import { app, Menu, BrowserWindow, ipcMain, webContents } from "electron";
 import { getActivePaseoBrowserWebContentsForHostWindow } from "./browser-webviews/index.js";
+import { findInPage, type PageFindRequest } from "./page-find.js";
 
 interface ShowContextMenuInput {
   kind?: "terminal";
@@ -146,6 +147,7 @@ function editCommandItem(
 export function buildApplicationMenuTemplate(
   options: ApplicationMenuOptions,
   capturing: boolean,
+  appName: string,
 ): Electron.MenuItemConstructorOptions[] {
   const isMac = process.platform === "darwin";
   const zoomEnabled = !capturing;
@@ -160,7 +162,7 @@ export function buildApplicationMenuTemplate(
     ...(isMac
       ? [
           {
-            label: app.name,
+            label: appName,
             submenu: [
               { role: "about" as const },
               { type: "separator" as const },
@@ -197,6 +199,14 @@ export function buildApplicationMenuTemplate(
         { role: "copy" },
         { role: "paste" },
         { role: "selectAll" },
+        { type: "separator" },
+        {
+          label: "Find",
+          accelerator: "CmdOrCtrl+F",
+          enabled: !capturing,
+          // Keys inside a sandboxed preview never reach the app's document.
+          click: withBrowserWindow((win) => win.webContents.send("paseo:event:find")),
+        },
       ],
     },
     {
@@ -272,7 +282,7 @@ let capturingShortcut = false;
 function rebuildApplicationMenu(): void {
   if (!applicationMenuOptions) return;
   const menu = Menu.buildFromTemplate(
-    buildApplicationMenuTemplate(applicationMenuOptions, capturingShortcut),
+    buildApplicationMenuTemplate(applicationMenuOptions, capturingShortcut, app.name),
   );
   Menu.setApplicationMenu(menu);
 }
@@ -280,6 +290,19 @@ function rebuildApplicationMenu(): void {
 export function setupApplicationMenu(options: ApplicationMenuOptions): void {
   applicationMenuOptions = options;
   rebuildApplicationMenu();
+
+  ipcMain.handle("paseo:menu:find", (event, input: PageFindRequest) => {
+    if (
+      !input ||
+      typeof input.query !== "string" ||
+      typeof input.forward !== "boolean" ||
+      typeof input.restart !== "boolean"
+    ) {
+      throw new Error("Invalid page search");
+    }
+    // Chromium reports matches from subframes and webviews on the host window.
+    return findInPage(event.sender, input);
+  });
 
   ipcMain.handle("paseo:menu:showContextMenu", (event, input?: ShowContextMenuInput) => {
     const win = BrowserWindow.fromWebContents(event.sender);

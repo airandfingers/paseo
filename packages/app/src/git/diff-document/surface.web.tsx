@@ -7,6 +7,7 @@ import { InlineReviewAddButton, InlineReviewThread } from "@/review";
 import type { ReviewableDiffTarget } from "@/utils/diff-layout";
 import { useWorkspaceScreenModel } from "@/workspace/context";
 import { DocumentFileHeader } from "./document-file-header";
+import { DiffFind, type MatchPlacement } from "./find-overlay.web";
 import {
   diffInteractionWindowTop,
   diffMaterializationWindow,
@@ -17,6 +18,7 @@ import {
   selectAllSource,
   selectCellSource,
   selectedSourceText,
+  selectionRectangles,
 } from "./hit-testing";
 import { retainHorizontalOffsetMapForPaths } from "./horizontal-offsets";
 import { HorizontalScroll } from "./horizontal-scroll.web";
@@ -196,6 +198,7 @@ export function DiffSurface(props: DiffSurfaceProps) {
     readPendingVerticalRestore(props.scrollStateRef),
   );
   const horizontalOffsetsRef = useRef(readInitialHorizontalOffsets(props.scrollStateRef));
+  const horizontalScrollers = useRef(new Map<string, HTMLDivElement>());
   const selectionRef = useRef<DiffSelection | null>(null);
   const suppressNextTouchEndClickRef = useRef(false);
   const dragRef = useRef<{
@@ -574,11 +577,11 @@ export function DiffSurface(props: DiffSurfaceProps) {
     },
     [],
   );
-  const scrollToFile = useCallback(
-    (file: DiffFileSection) => {
+  const scrollToOffset = useCallback(
+    (top: number) => {
       if (!scrollRef.current) return false;
       pendingScrollRestoreRef.current = null;
-      scrollRef.current.scrollTop = file.top;
+      scrollRef.current.scrollTop = top;
       scrollTopRef.current = scrollRef.current.scrollTop;
       if (externalScrollStateRef) {
         externalScrollStateRef.current.verticalOffset = scrollRef.current.scrollTop;
@@ -586,6 +589,10 @@ export function DiffSurface(props: DiffSurfaceProps) {
       return true;
     },
     [externalScrollStateRef],
+  );
+  const scrollToFile = useCallback(
+    (file: DiffFileSection) => scrollToOffset(file.top),
+    [scrollToOffset],
   );
   useDiffFocusRequest({
     mode: props.mode,
@@ -690,7 +697,7 @@ export function DiffSurface(props: DiffSurfaceProps) {
   });
   // Source and code-layout changes invalidate selection coordinates. A new
   // repaint callback (header typography, palette, viewport height) does not.
-  useEffect(() => {
+  useLayoutEffect(() => {
     dragRef.current = null;
     setSelection(null);
   }, [
@@ -700,6 +707,23 @@ export function DiffSurface(props: DiffSurfaceProps) {
     desiredTypography,
     setSelection,
   ]);
+  const revealMatch = useStableEvent((selection: DiffSelection | null): MatchPlacement => {
+    setSelection(selection);
+    const scroll = scrollRef.current;
+    if (!selection || !scroll) return "top";
+    const row = model.rows[selection.anchor.rowIndex]!;
+    const rect = selectionRectangles({ model, selection })[0];
+    scrollToOffset((rect?.y ?? row.top) - scroll.clientHeight / 2);
+    if (!rect) return "unmeasured";
+    if (!model.wrapLines) {
+      const left = rect.x - rect.clipX;
+      const offset = Math.max(0, left - Math.max(0, rect.clipWidth - rect.width) / 2);
+      const horizontal = horizontalScrollers.current.get(row.path);
+      if (horizontal) horizontal.scrollLeft = offset;
+      handleHorizontalScroll(row.path, horizontal?.scrollLeft ?? offset);
+    }
+    return rect.y - scroll.scrollTop < scroll.clientHeight / 4 ? "bottom" : "top";
+  });
   const cellAt = useCallback((position: DiffCharacterPosition): DiffCell | null => {
     const currentModel = modelRef.current;
     if (!currentModel) return null;
@@ -1058,6 +1082,7 @@ export function DiffSurface(props: DiffSurfaceProps) {
                 file={file}
                 initialOffset={horizontalOffsetsRef.current.get(file.path) ?? 0}
                 onScroll={handleHorizontalScroll}
+                scrollers={horizontalScrollers}
               />
             ))}
           {props.mode.kind === "working" && reviewActions
@@ -1090,6 +1115,13 @@ export function DiffSurface(props: DiffSurfaceProps) {
         </div>
       </div>
       <DomOverlayScrollbar scrollContainerRef={scrollRef} onUserScrollUp={noop} />
+      <DiffFind
+        model={model}
+        files={props.files}
+        collapsedFilePaths={props.collapsedFilePaths}
+        scrollRef={scrollRef}
+        reveal={revealMatch}
+      />
       {hoveredAffordance?.hit.target && reviewActions ? (
         <InlineReviewAddButton onPress={addHoveredComment} style={affordanceStyle} />
       ) : null}

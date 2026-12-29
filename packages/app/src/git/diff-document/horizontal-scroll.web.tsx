@@ -1,14 +1,16 @@
-import { memo, useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import type { DiffFileSection } from "./types";
 
 export const HorizontalScroll = memo(function HorizontalScroll({
   file,
   initialOffset,
   onScroll,
+  scrollers,
 }: {
   file: DiffFileSection;
   initialOffset: number;
   onScroll: (path: string, offset: number) => void;
+  scrollers: RefObject<Map<string, HTMLDivElement>>;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scroll = useCallback(
@@ -37,7 +39,12 @@ export const HorizontalScroll = memo(function HorizontalScroll({
     if (!element) return;
     element.scrollLeft = initialOffset;
     onScroll(file.path, element.scrollLeft);
-  }, [file.path, initialOffset, onScroll]);
+    const mounted = scrollers.current;
+    mounted.set(file.path, element);
+    return () => {
+      mounted.delete(file.path);
+    };
+  }, [file.path, initialOffset, onScroll, scrollers]);
   return (
     <div
       ref={scrollRef}

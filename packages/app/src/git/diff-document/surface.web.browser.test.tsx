@@ -8,7 +8,9 @@ import { page, userEvent } from "vitest/browser";
 import { ToastApiProvider } from "@/contexts/toast-context";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { i18n } from "@/i18n/i18next";
+import { createPaneFocusContextValue, PaneFocusProvider } from "@/panels/pane-context";
 import { ViewportProvider } from "@/shell-layout/viewport-provider";
+import { getShortcutOs } from "@/utils/shortcut-platform";
 import { WorkspaceScreenModelProvider } from "@/workspace/context";
 import { workspaceRef } from "@/workspace/ref";
 import { createTestWorkspaceScreenModel } from "@/workspace/screen-model/testing";
@@ -66,25 +68,69 @@ afterEach(() => {
   container = null;
 });
 
-function renderSurface(overrides: Parameters<typeof surfaceProps>[0]) {
-  const props = surfaceProps(overrides);
-  const workspaceModel = createTestWorkspaceScreenModel(workspaceRef("srv-1", "ws-1"));
-  root?.render(
+function TestProviders({ children }: { children: React.ReactNode }) {
+  return (
     <SafeAreaInsetsContext.Provider value={ZERO_INSETS}>
       <ViewportProvider>
         <QueryClientProvider client={queryClient}>
           <ToastApiProvider api={SILENT_TOASTS}>
-            <PortalProvider>
-              <WorkspaceScreenModelProvider model={workspaceModel}>
-                <DiffSurface {...props} />
-              </WorkspaceScreenModelProvider>
-            </PortalProvider>
+            <PortalProvider>{children}</PortalProvider>
           </ToastApiProvider>
         </QueryClientProvider>
       </ViewportProvider>
-    </SafeAreaInsetsContext.Provider>,
+    </SafeAreaInsetsContext.Provider>
   );
 }
+
+function renderSurface(overrides: Parameters<typeof surfaceProps>[0]) {
+  const props = surfaceProps(overrides);
+  const focus = createPaneFocusContextValue({ isWorkspaceFocused: true, isPaneFocused: true });
+  const workspaceModel = createTestWorkspaceScreenModel(workspaceRef("srv-1", "ws-1"));
+  root?.render(
+    <TestProviders>
+      <WorkspaceScreenModelProvider model={workspaceModel}>
+        <PaneFocusProvider value={focus}>
+          <DiffSurface {...props} />
+        </PaneFocusProvider>
+      </WorkspaceScreenModelProvider>
+    </TestProviders>,
+  );
+}
+
+it("finds offscreen canvas text, navigates both axes, then returns focus to the diff", async () => {
+  const file = fileWithLines("src/a.ts", 200);
+  file.hunks[0]!.lines[2]!.content = "first marker";
+  file.hunks[0]!.lines[180]!.content = "x".repeat(250) + " MARKER";
+  renderSurface({ files: [file], wrapLines: false });
+  const vertical = page.getByTestId("git-diff-scroll");
+  const horizontal = page.getByTestId("diff-file-0-horizontal-scroll");
+  await expect.element(horizontal).toBeInTheDocument();
+  const mac = getShortcutOs() === "mac";
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "f",
+      code: "KeyF",
+      metaKey: mac,
+      ctrlKey: !mac,
+      cancelable: true,
+    }),
+  );
+  const input = page.getByRole("textbox", { name: "Find in pane" });
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("marker");
+  await expect.element(page.getByRole("status")).toHaveTextContent("1 of 2");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("status")).toHaveTextContent("2 of 2");
+  await expect.poll(() => vertical.element().scrollTop).toBeGreaterThan(2000);
+  await expect.poll(() => horizontal.element().scrollLeft).toBeGreaterThan(500);
+  await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+  await expect.element(page.getByRole("status")).toHaveTextContent("1 of 2");
+  await expect.poll(() => vertical.element().scrollTop).toBe(0);
+  await expect.poll(() => horizontal.element().scrollLeft).toBe(0);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(input).not.toBeInTheDocument();
+  await expect.element(vertical).toHaveFocus();
+});
 
 describe("Web DiffSurface pinned header slide-under", () => {
   it("keeps the pinned header and its click target above inline review threads during overlap", async () => {
