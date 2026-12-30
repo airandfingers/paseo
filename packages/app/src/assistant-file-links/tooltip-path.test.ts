@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { formatFileLinkTooltipPath } from "./tooltip-path";
 
 describe("formatFileLinkTooltipPath", () => {
+  it("includes the preview fragment in the destination", () => {
+    expect(
+      formatFileLinkTooltipPath({
+        target: { path: "/repo/report.html", fragment: "item-42" },
+        workspaceRoot: "/repo",
+      }),
+    ).toBe("report.html#item-42");
+  });
+
   it("shows a Windows file path relative to its workspace regardless of separators", () => {
     expect(
       formatFileLinkTooltipPath({

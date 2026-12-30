@@ -46,7 +46,7 @@ function projectWithoutPinnedWorkspaces(
   return workspaces.length === project.workspaces.length ? project : { ...project, workspaces };
 }
 
-function buildPinnedSidebarKeys(
+export function buildPinnedSidebarKeys(
   placements: readonly SidebarWorkspacePlacement[],
   workspaceMaps: ReadonlyMap<string, ReadonlyMap<string, { pinnedAt?: string | null }>>,
 ): PinnedSidebarKeys {

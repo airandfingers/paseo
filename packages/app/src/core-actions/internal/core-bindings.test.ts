@@ -493,6 +493,49 @@ describe("keyboard-shortcuts", () => {
     expectShortcutResolution(testCase);
   });
 
+  describe.each([
+    {
+      key: "ArrowLeft",
+      history: "paseo.workspace.history.back",
+      tab: "paseo.workspace.tab.previous",
+    },
+    {
+      key: "ArrowRight",
+      history: "paseo.workspace.history.forward",
+      tab: "paseo.workspace.tab.next",
+    },
+  ])("Mac navigation with $key", ({ key, history, tab }) => {
+    const arrow = { key, code: key, metaKey: true };
+    const alternate = { ...arrow, ctrlKey: true };
+    const adjacent = { ...arrow, altKey: true };
+
+    it.each([true, false])(
+      "distinguishes history and adjacent tabs (desktop: %s)",
+      (usesDesktopBindings) => {
+        const context = { isMac: true, usesDesktopBindings };
+        expectShortcutResolution({ event: arrow, context, action: history });
+        expectShortcutResolution({ event: adjacent, context, action: tab });
+      },
+    );
+
+    it.each(["message-input", "editable", "terminal"] as const)(
+      "leaves Cmd+arrows with the focused %s and offers Ctrl+Cmd+arrows",
+      (focusScope) => {
+        const context = { isMac: true, focusScope };
+        expectNoShortcutResolution({ event: arrow, context });
+        expectShortcutResolution({ event: alternate, context, action: history });
+        expectShortcutResolution({ event: adjacent, context, action: tab });
+      },
+    );
+
+    it("leaves other platforms and Command Center alone", () => {
+      for (const event of [arrow, alternate, adjacent]) {
+        expectNoShortcutResolution({ event, context: { isMac: false } });
+        expectNoShortcutResolution({ event, context: { isMac: true, commandCenterOpen: true } });
+      }
+    });
+  });
+
   describe("undo archive workspace", () => {
     it.each([
       { isMac: true, event: { key: "z", code: "KeyZ", metaKey: true } },
@@ -985,6 +1028,18 @@ describe("shortcut sections", () => {
     for (const [actionId, keys] of Object.entries(expectedKeys)) {
       expect(findRow(sections, actionId)?.chord).toEqual([keys]);
     }
+  });
+
+  it.each([
+    { actionId: "paseo.workspace.history.back", label: "goBack", arrow: "Left" },
+    { actionId: "paseo.workspace.history.forward", label: "goForward", arrow: "Right" },
+  ])("shows both $actionId shortcuts on Mac only", ({ actionId, label, arrow }) => {
+    const platform = { isMac: true, usesDesktopBindings: true };
+    const rows = sectionsFor(platform).flatMap((section) => section.rows);
+    const shortcuts = rows.filter((row) => row.binding.actionId === actionId);
+    expect(shortcuts.map((row) => row.chord)).toEqual([[["mod", arrow]], [["mod", "ctrl", arrow]]]);
+    expect(shortcuts[0]?.label).toBe(translate(`settings.shortcuts.help.${label}`));
+    expect(findRow(sectionsFor({ ...platform, isMac: false }), actionId)).toBeNull();
   });
 
   describe("rows derive their keys from the binding that fires", () => {

@@ -14,6 +14,7 @@ import {
   hideExplorer,
   moveTab,
   openTab,
+  reorderTabs,
   showExplorer,
   toggleExplorer,
 } from "./internal/commands";
@@ -65,6 +66,7 @@ function createHandle(
     focus: (tabId) => focusTab(require(), tabId),
     close: (tabId) => closeTab(require(), tabId),
     move: (tabId, placement) => moveTab(require(), tabId, placement),
+    reorderTabs: (paneId, tabIds) => reorderTabs(require(), paneId, tabIds),
     closePane: (paneId) => closePane(require(), paneId),
     explorer: Object.freeze({
       show: () => showExplorer(require()),

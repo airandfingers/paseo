@@ -21,10 +21,10 @@ export function useFilePanelChoice(input: {
   fileKind: FilePanelFileKind | null;
   /** The tab is on screen. */
   presentable: boolean;
-  /** Identifies the tab's latest request to show a line, or null when it targets no line. */
-  lineNavigation: number | null;
+  /** The latest request to reveal a source line or preview fragment in a built-in panel. */
+  builtinNavigation: number | null;
 }): { panel: FilePanel | null; choice: FilePanelChoice } {
-  const { targetKey, path, fileKind, presentable, lineNavigation } = input;
+  const { targetKey, path, fileKind, presentable, builtinNavigation } = input;
   const { workspace, tabId } = usePaneContext();
   const candidates = useFilePanels(input.serverId);
   const { associations, remember } = useFilePanelAssociations();
@@ -45,8 +45,8 @@ export function useFilePanelChoice(input: {
   );
 
   useEffect(() => {
-    choice.observe({ targetKey, resolution, presentable, lineNavigation });
-  }, [choice, lineNavigation, presentable, resolution, targetKey]);
+    choice.observe({ targetKey, resolution, presentable, builtinNavigation });
+  }, [choice, builtinNavigation, presentable, resolution, targetKey]);
   useEffect(
     () => registerFilePanelChoice({ workspace, tabId }, choice),
     [choice, tabId, workspace],

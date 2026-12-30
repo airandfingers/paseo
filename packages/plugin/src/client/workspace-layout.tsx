@@ -36,6 +36,8 @@ export interface PluginWorkspaceLayout {
    * allow, or a pane that does not exist. Moving a tab into a hidden Explorer leaves it hidden.
    */
   move(tabId: string, placement: PluginTabPlacement): PluginTabLocation;
+  /** Supply every tab in the pane exactly once. Preserves selection and focus. */
+  reorderTabs(paneId: string, tabIds: readonly string[]): void;
   /**
    * Removes an ordinary pane and its tabs, asking what the UI asks first; hides the Explorer. Does
    * nothing when no pane has this id, or when it is the only pane left.

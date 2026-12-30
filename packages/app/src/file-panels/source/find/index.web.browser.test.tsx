@@ -33,6 +33,7 @@ const THEME: EditorVisualTheme = {
 const CONTAINER_STYLE = { width: 600, height: 400, display: "flex" } as const;
 const LOCATION = { path: "example.ts" } as const;
 const noop = () => {};
+const stopBubbling = (event: React.KeyboardEvent) => event.stopPropagation();
 
 async function createTestI18n() {
   const instance = createInstance();
@@ -81,6 +82,7 @@ describe("web FileFind overlay in FileEditorView", () => {
       <I18nextProvider i18n={i18n}>
         <PaneFocusProvider value={focusValue}>
           <RetainedPanel active>
+            <input aria-label="Other field" onKeyDown={stopBubbling} />
             <div style={CONTAINER_STYLE}>
               <FileEditorView
                 model={model}
@@ -102,9 +104,11 @@ describe("web FileFind overlay in FileEditorView", () => {
     try {
       await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
 
-      // Trigger Find shortcut from outside the editor (document listener).
+      // React Native text inputs stop keydown before it bubbles back to the document.
       act(() => {
-        document.dispatchEvent(new KeyboardEvent("keydown", findKeyEvent()));
+        const field = view.getByLabelText("Other field");
+        field.focus();
+        field.dispatchEvent(new KeyboardEvent("keydown", findKeyEvent()));
       });
 
       const queryInput = (await view.findByLabelText("Find in pane")) as HTMLInputElement;

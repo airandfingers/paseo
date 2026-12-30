@@ -1,7 +1,6 @@
 import { PluginClientStateProvider } from "@getpaseo/plugin/client/host";
 import { createPluginClientStateSource } from "@/plugins/client-state/source";
 import { useMemo } from "react";
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
 import type { PluginTheme } from "@getpaseo/plugin";
 import { withUnistyles } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -17,7 +16,7 @@ import type { RenderingFilePanel, SourceFilePanel } from "./catalog";
 import { BuiltinFilePanelView } from "./builtin";
 import { PluginFilePanelHost } from "./plugin-host";
 
-type Props = Pick<PluginFilePanelProps, "file" | "params" | "revision"> & {
+type Props = Pick<BuiltinFilePanelProps, "file" | "params" | "revision"> & {
   panel: FilePanel;
   suspendPendingSave?: () => () => void;
 };

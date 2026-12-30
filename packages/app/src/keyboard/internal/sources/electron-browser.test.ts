@@ -179,12 +179,29 @@ describe("buildBrowserKeyboardPolicy", () => {
 
     const policy = buildBrowserKeyboardPolicy({ bindings, isMac: true, usesDesktopBindings: true });
 
-    for (const code of ["BracketLeft", "BracketRight"]) {
-      expect(policy.prefixes).not.toContainEqual({
+    for (const code of ["BracketLeft", "BracketRight", "ArrowLeft", "ArrowRight"]) {
+      const navigation = {
         alt: false,
         code,
         control: false,
-        key: code === "BracketLeft" ? "[" : "]",
+        meta: true,
+        shift: false,
+      };
+      expect(policy.prefixes).not.toContainEqual(expect.objectContaining(navigation));
+      expect(policy.menuPrefixes).not.toContainEqual(expect.objectContaining(navigation));
+    }
+    for (const code of ["ArrowLeft", "ArrowRight"]) {
+      expect(policy.prefixes).toContainEqual({
+        alt: true,
+        code,
+        control: false,
+        meta: true,
+        shift: false,
+      });
+      expect(policy.prefixes).toContainEqual({
+        alt: false,
+        code,
+        control: true,
         meta: true,
         shift: false,
       });

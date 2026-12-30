@@ -5,8 +5,18 @@ import {
   runEditCommand,
 } from "./menu.js";
 
+it("routes Find through the desktop menu unless recording a shortcut", () => {
+  const find = (capturing: boolean) => {
+    const menu = buildApplicationMenuTemplate({ onNewWindow: () => {} }, capturing, "Paseo");
+    const edit = menu.find((item) => item.label === "Edit")?.submenu;
+    return Array.isArray(edit) && edit.find((item) => item.label === "Find");
+  };
+  expect(find(false)).toMatchObject({ accelerator: "CmdOrCtrl+F", enabled: true });
+  expect(find(true)).toMatchObject({ enabled: false });
+});
+
 it.runIf(process.platform !== "darwin")("keeps the Window > Close action without Ctrl+W", () => {
-  const template = buildApplicationMenuTemplate({ onNewWindow: () => {} }, false);
+  const template = buildApplicationMenuTemplate({ onNewWindow: () => {} }, false, "Paseo");
   const windowMenu = template.find((item) => item.label === "Window");
   const closeItem = windowMenu?.submenu?.find((item) => item.role === "close");
 
@@ -144,7 +154,7 @@ describe("runEditCommand", () => {
   });
 
   it("offers Undo and Redo as menu items the app handles", () => {
-    const template = buildApplicationMenuTemplate({ onNewWindow: () => {} }, false);
+    const template = buildApplicationMenuTemplate({ onNewWindow: () => {} }, false, "Paseo");
     const editMenu = template.find((item) => item.label === "Edit");
     const items = Array.isArray(editMenu?.submenu) ? editMenu.submenu : [];
 

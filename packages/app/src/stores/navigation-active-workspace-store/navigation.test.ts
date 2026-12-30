@@ -64,6 +64,23 @@ function createLastSelectionDeps(
 }
 
 describe("workspace navigation", () => {
+  it("reveals the chosen instance before switching routes without reopening its target", () => {
+    const events: string[] = [];
+    const { deps, openedTabs, deferredTabs } = createFakeDeps({
+      getSessionWorkspaces: () =>
+        new Map([["legacy-key", { id: "workspace" } as WorkspaceDescriptor]]),
+      revealTab: (key, tab) => events.push(`${key}/${tab}`),
+      navigateToRoute: (route) => events.push(route),
+    });
+    navigateToWorkspace(
+      { serverId: "server", workspaceId: "workspace", existingTabId: "file-2" },
+      deps,
+    );
+    expect(events).toEqual(["server:workspace/file-2", "/h/server/workspace/workspace"]);
+    expect(openedTabs).toEqual([]);
+    expect(deferredTabs).toEqual([]);
+  });
+
   it("reveals even a current workspace without agents", () => {
     const { deps, revealed } = createFakeDeps();
     navigateToWorkspace({ serverId: "server", workspaceId: "workspace" }, deps);

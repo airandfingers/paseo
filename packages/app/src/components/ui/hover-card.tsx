@@ -56,6 +56,7 @@ interface HoverCardContextValue {
   contentRef: RefObject<View | null>;
   closing: boolean;
   finishClose: () => void;
+  closeNow: () => void;
   openNow: () => void;
   scheduleClose: () => void;
   /** Keeps the card open while the pointer is on it, where no DOM safe zone tracks the pointer. */
@@ -358,6 +359,7 @@ function PointerHoverCard({
       contentRef,
       closing: isClosing,
       finishClose,
+      closeNow,
       openNow,
       scheduleClose,
       contentPointerHandlers,
@@ -368,6 +370,7 @@ function PointerHoverCard({
       layer,
       setTriggerRef,
       finishClose,
+      closeNow,
       openNow,
       scheduleClose,
       contentPointerHandlers,
@@ -421,8 +424,8 @@ interface HoverCardContentProps {
   role?: Role;
   accessibilityLabel?: string;
   testID?: string;
-  /** Mounted while the card is open or playing its dismissal fade. */
-  children: ReactNode;
+  /** Actions can close the card without sending focus back to its trigger. */
+  children: ReactNode | ((close: () => void) => ReactNode);
 }
 
 export function HoverCardContent(props: HoverCardContentProps): ReactElement | null {
@@ -448,6 +451,7 @@ export function HoverCardContent(props: HoverCardContentProps): ReactElement | n
       contentRef={ctx.contentRef}
       closing={ctx.closing}
       finishClose={ctx.finishClose}
+      closeNow={ctx.closeNow}
       pointerHandlers={ctx.contentPointerHandlers}
     />
   );
@@ -548,6 +552,7 @@ function HoverCardSurface({
   contentRef,
   closing,
   finishClose,
+  closeNow,
   placement,
   alignment = "center",
   offset = 4,
@@ -563,6 +568,7 @@ function HoverCardSurface({
   contentRef: RefObject<View | null>;
   closing: boolean;
   finishClose: () => void;
+  closeNow: () => void;
   pointerHandlers: HoverCardContextValue["contentPointerHandlers"];
 }): ReactElement {
   const overlayRef = useRef<View>(null);
@@ -673,7 +679,7 @@ function HoverCardSurface({
         frameStyle={frameStyle}
         {...pointerHandlers}
       >
-        {children}
+        {typeof children === "function" ? children(closeNow) : children}
       </FloatingSurface>
     </View>
   );

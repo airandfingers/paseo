@@ -330,10 +330,31 @@ interface PluginClientContextAliases {
   addSidebarItem(contribution: PluginSidebarContribution<PluginText>): PluginCleanup;
 }
 
+interface SidebarWorkspace {
+  id: string;
+  name: string;
+}
+
+interface SidebarOrder {
+  /** This host's default sidebar before filtering, with pinned workspaces listed separately. */
+  get(): {
+    groupedByProject: boolean;
+    manualWorkspaceOrder: boolean;
+    projects: { id: string; name: string; workspaces: SidebarWorkspace[] }[];
+    pinned: SidebarWorkspace[];
+    unowned: SidebarWorkspace[];
+  };
+  /** Each reorder requires all current IDs for that list exactly once. */
+  reorderProjects(projectIds: readonly string[]): void;
+  reorderWorkspaces(projectId: string, workspaceIds: readonly string[]): void;
+  reorderPins(workspaceIds: readonly string[]): void;
+}
+
 export interface PluginClientContext extends PluginCommandCapabilities, PluginClientContextAliases {
   readonly i18n: import("./translations.js").PluginI18n;
   /** Controller for this plugin's registered sidebar views and `"default"`. */
   readonly sidebarView: PluginSidebarViewController;
+  readonly sidebarOrder: SidebarOrder;
   /** Play a base64-encoded audio file on this client; resolves when playback ends. */
   playAudio(source: { base64: string; mimeType: string }): Promise<void>;
   addSettingsScreen(contribution: PluginSettingsScreenContribution<PluginText>): PluginCleanup;

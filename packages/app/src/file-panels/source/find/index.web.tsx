@@ -30,7 +30,7 @@ export function FileFind({
     widget.current?.focus();
     return true;
   }, [editor, model]);
-  usePaneFindShortcut({ active: isInteractive && active, onShortcut: open });
+  usePaneFindShortcut({ active: isInteractive && active, onShortcut: open, capture: true });
 
   return (
     <FileFindOverlay

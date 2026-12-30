@@ -5,6 +5,8 @@ import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { isWeb } from "@/constants/platform";
+import { hasTextPreview } from "@/file-panels/catalog";
 import { useFileHandle, useFileHandleSnapshot } from "@/file-panels/file";
 import { FilePanelLoading } from "@/file-panels/loading";
 import { FilePanelPicker, useFilePanelChoice } from "@/file-panels";
@@ -17,6 +19,10 @@ import { useHostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 import { buildAbsoluteExplorerPath } from "@/utils/explorer-paths";
 import { formatFileSize } from "@/utils/format-file-size";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
+
+function previewFragment({ path, fragment }: WorkspaceFileLocation): string | undefined {
+  return isWeb && fragment && hasTextPreview(path) ? fragment : undefined;
+}
 
 /**
  * The file tab: stats the file, picks its panel and mounts it. The panel reads, saves and shows
@@ -70,21 +76,23 @@ export function FilePane({
   });
   const snapshot = useFileHandleSnapshot(handle);
   const targetKey = target ? `${target.cwd}:${target.path}` : null;
+  const fragment = previewFragment(location);
   const { panel, choice } = useFilePanelChoice({
     serverId,
     targetKey,
     path,
     fileKind: snapshot.status === "ready" ? snapshot.kind : null,
     presentable: isActive,
-    lineNavigation: location.lineStart ? navigationRevision : null,
+    builtinNavigation: location.lineStart || fragment ? navigationRevision : null,
   });
   const panelLocation = useMemo(
     () => ({
       lineStart: location.lineStart,
       lineEnd: location.lineEnd,
+      ...(panel?.builtin && fragment ? { fragment } : {}),
       path,
     }),
-    [location.lineEnd, location.lineStart, path],
+    [fragment, location.lineEnd, location.lineStart, panel?.builtin, path],
   );
 
   let body;

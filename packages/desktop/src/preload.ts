@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { BrowserKeyboardPolicy } from "./features/browser-keyboard/index.js";
+import type { PageFindRequest } from "./features/page-find.js";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
 import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import type { BrowserProxyStatusSnapshot } from "./features/browser-proxy/index.js";
@@ -155,6 +156,7 @@ contextBridge.exposeInMainWorld("paseoDesktop", {
     getPathForFile: (file: File) => webUtils.getPathForFile(file),
   },
   menu: {
+    findInPage: (input: PageFindRequest) => ipcRenderer.invoke("paseo:menu:find", input),
     showContextMenu: (input?: Record<string, unknown>) =>
       ipcRenderer.invoke("paseo:menu:showContextMenu", input),
     setCapturingShortcut: (capturing: boolean) =>

@@ -25,6 +25,8 @@ export function formatFileLinkTooltipPath({
     if (target.lineEnd && target.lineEnd !== target.lineStart) {
       result += `-${target.lineEnd}`;
     }
+  } else if (target.fragment) {
+    result += `#${target.fragment}`;
   }
   return result;
 }

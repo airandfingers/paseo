@@ -642,6 +642,7 @@ export const fr: TranslationResources = {
     },
     hoverCard: {
       scriptsAccessibility: "Scripts de l’espace de travail",
+      recentTabs: "Onglets récents",
       copyPath: "Copier le chemin",
       copyBranchName: "Copier le nom de la branche",
       copied: "Copié",
@@ -3887,6 +3888,8 @@ export const fr: TranslationResources = {
         jumpToTab: "Aller à l’onglet",
         previousWorkspace: "Espace de travail précédent",
         nextWorkspace: "Espace de travail suivant",
+        goBack: "Revenir en arrière",
+        goForward: "Avancer",
         previousTab: "Onglet précédent",
         nextTab: "Onglet suivant",
         splitPaneRight: "Diviser le panneau vers la droite",

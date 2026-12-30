@@ -21,6 +21,7 @@ import {
 } from "@/workspace-tabs/explorer-sidebar";
 import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
 import { revealWorkspaceTab } from "@/workspace-tabs/navigation";
+import { validateOrder } from "../../validate-order";
 import { describePanel, panelLocations, type ResolvedPanel } from "./panels";
 import {
   appOverlaysFor,
@@ -112,6 +113,14 @@ export function moveTab(
   if (sheet) useWorkspaceLayoutStore.getState().openTabInFront(workspace.key, sheet);
   placeOpenTab(workspace, tabId, destination);
   return locateTab(workspace, tabId);
+}
+
+export function reorderTabs(workspace: Workspace, paneId: string, tabIds: readonly string[]): void {
+  const pane = findPaneById(readLayout(workspace).root, paneId);
+  if (!pane) throw new Error(`Pane "${paneId}" does not exist`);
+  validateOrder(pane.tabIds, tabIds);
+  if (tabIds.every((id, index) => id === pane.tabIds[index])) return;
+  useWorkspaceLayoutStore.getState().reorderTabsInPane(workspace.key, paneId, [...tabIds]);
 }
 
 export function closePane(workspace: Workspace, paneId: string): void {

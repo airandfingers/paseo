@@ -8,7 +8,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { useFileText, type PluginFilePanelParams } from "@getpaseo/plugin/client";
+import { useFileText } from "@getpaseo/plugin/client";
 import type { BuiltinFilePanelProps } from "../panels";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -68,20 +68,17 @@ export function TextFilePanel(props: TextFilePanelProps) {
   return <ReadonlyTextFile {...props} presentation={presentation} />;
 }
 
-/**
- * The view a panel with a preview shows. It opens on Preview, and on Source for a line target;
- * each later line target switches to Source again.
- */
+/** A new location overrides the user's view only for line and fragment links. */
 function useTextFileView(
-  params: PluginFilePanelParams,
+  params: BuiltinFilePanelProps["params"],
   revision: number,
 ): [TextFileView, (view: TextFileView) => void] {
-  const lineTarget = params.lineStart ? revision : null;
-  const [view, setView] = useState<TextFileView>(lineTarget === null ? "preview" : "source");
-  const [shownLineTarget, setShownLineTarget] = useState(lineTarget);
-  if (lineTarget !== null && lineTarget !== shownLineTarget) {
-    setShownLineTarget(lineTarget);
-    setView("source");
+  const requestedView = params.lineStart ? "source" : "preview";
+  const [view, setView] = useState<TextFileView>(requestedView);
+  const [shownRevision, setShownRevision] = useState(revision);
+  if ((params.lineStart || params.fragment) && revision !== shownRevision) {
+    setShownRevision(revision);
+    setView(requestedView);
   }
   return [view, setView];
 }
@@ -131,6 +128,7 @@ function ReadonlyTextFile({
       />
       {Preview ? (
         <RetainedPreview
+          key={params.fragment ? revision : undefined}
           active={showPreview}
           preview={Preview}
           text={text.text}
@@ -238,6 +236,7 @@ function EditableTextFile({
       />
       {Preview ? (
         <RetainedPreview
+          key={params.fragment ? revision : undefined}
           active={showPreview}
           preview={Preview}
           text={snapshot.content}

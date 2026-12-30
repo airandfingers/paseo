@@ -39,6 +39,7 @@ function MarkdownPreview({ text, params, workspaceId, host }: TextFilePreviewPro
           <FileMarkdownPreview
             source={text}
             filePath={params.path}
+            fragment={params.fragment}
             workspaceRoot={workspaceRoot ?? ""}
             client={client}
             serverId={host.id}
@@ -51,10 +52,10 @@ function MarkdownPreview({ text, params, workspaceId, host }: TextFilePreviewPro
 }
 
 /** The page owns its scrolling, so there is no ScrollView around it. */
-function HtmlPreview({ text }: TextFilePreviewProps) {
+function HtmlPreview({ text, params }: TextFilePreviewProps) {
   return (
     <View style={styles.container}>
-      <FileHtmlPreview html={text} testID="file-html-preview" />
+      <FileHtmlPreview html={text} fragment={params.fragment} testID="file-html-preview" />
     </View>
   );
 }

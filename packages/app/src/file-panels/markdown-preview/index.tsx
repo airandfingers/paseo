@@ -6,27 +6,41 @@ import {
   useAssistantFileLinkEnvironment,
 } from "@/assistant-file-links";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { parseMarkdownPreviewDocument } from "./document";
+import { isWeb } from "@/constants/platform";
+import { markdownHeadingIndex, parseMarkdownPreviewDocument } from "./document";
 
 export function FileMarkdownPreview({
   source,
   filePath,
+  fragment,
   workspaceRoot,
   client,
   serverId,
 }: {
   source: string;
   filePath: string;
+  fragment?: string;
   workspaceRoot?: string;
   client?: DaemonClient | null;
   serverId?: string;
 }) {
   const isCompact = useIsCompactFormFactor();
   const document = useMemo(() => parseMarkdownPreviewDocument(source), [source]);
+  const readingFrame = useRef<View>(null);
+  useLayoutEffect(() => {
+    const frame = readingFrame.current;
+    if (!isWeb || !fragment || !(frame instanceof HTMLElement)) return;
+    const headings = frame.querySelectorAll("h1,h2,h3,h4,h5,h6");
+    const index = markdownHeadingIndex(
+      Array.from(headings, (heading) => heading.textContent ?? ""),
+      fragment,
+    );
+    headings[index]?.scrollIntoView({ block: "start" });
+  }, [fragment]);
   const environment = useAssistantFileLinkEnvironment();
   const relativePathBase = resolveMarkdownFileDirectory({ markdownPath: filePath, workspaceRoot });
   const occurrenceContext = useMemo(
@@ -41,7 +55,7 @@ export function FileMarkdownPreview({
     <View
       style={[styles.outerGutter, isCompact ? styles.outerGutterCompact : styles.outerGutterWide]}
     >
-      <View style={styles.readingFrame} testID="markdown-preview-frame">
+      <View ref={readingFrame} style={styles.readingFrame} testID="markdown-preview-frame">
         {document.frontMatter.length > 0 ? (
           <View style={styles.frontMatterTable} testID="markdown-front-matter">
             {document.frontMatter.map((row, index) => (

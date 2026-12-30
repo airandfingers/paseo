@@ -96,6 +96,11 @@ export interface DesktopWebUtilsBridge {
 }
 
 export interface DesktopMenuBridge {
+  findInPage?: (input: {
+    query: string;
+    forward: boolean;
+    restart: boolean;
+  }) => Promise<{ current: number; total: number } | null>;
   showContextMenu?: (input?: { kind?: "terminal"; hasSelection?: boolean }) => Promise<void>;
   setCapturingShortcut?: (capturing: boolean) => Promise<void>;
   /** Answers an Edit menu command: whether an editor in the page took it. */

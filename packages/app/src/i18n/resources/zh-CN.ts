@@ -637,6 +637,7 @@ export const zhCN: TranslationResources = {
     },
     hoverCard: {
       scriptsAccessibility: "工作区脚本",
+      recentTabs: "最近使用的标签页",
       copyPath: "复制路径",
       copyBranchName: "复制分支名称",
       copied: "已复制",
@@ -3760,6 +3761,8 @@ export const zhCN: TranslationResources = {
         jumpToTab: "跳转到标签",
         previousWorkspace: "上一个工作区",
         nextWorkspace: "下一个工作区",
+        goBack: "后退",
+        goForward: "前进",
         previousTab: "上一个标签",
         nextTab: "下一个标签",
         splitPaneRight: "向右拆分窗格",

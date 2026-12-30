@@ -1,5 +1,5 @@
 import type { PluginFilePanelContribution, InstalledPlugin } from "@/plugins/types";
-import type { FilePanelCandidate } from "./resolve";
+import { filePanelExtension, type FilePanelCandidate } from "./resolve";
 
 const renderingPanels = [
   {
@@ -21,6 +21,13 @@ const renderingPanels = [
     fileKind: "image",
   },
 ] as const satisfies readonly FilePanelCandidate[];
+
+export function hasTextPreview(path: string): boolean {
+  const extension = filePanelExtension(path);
+  return renderingPanels.some(
+    (panel) => panel.fileKind === "text" && panel.files.extensions.some((ext) => ext === extension),
+  );
+}
 
 /**
  * Paseo's editor, the floor for text files: every text file no other built-in claims has it, so a
