@@ -640,6 +640,7 @@ export const ja: TranslationResources = {
     },
     hoverCard: {
       scriptsAccessibility: "ワークスペーススクリプト",
+      recentTabs: "最近使ったタブ",
       copyPath: "パスをコピー",
       copyBranchName: "ブランチ名をコピー",
       copied: "コピーしました",
@@ -3787,6 +3788,8 @@ export const ja: TranslationResources = {
         jumpToTab: "タブにジャンプ",
         previousWorkspace: "前のワークスペース",
         nextWorkspace: "次のワークスペース",
+        goBack: "戻る",
+        goForward: "進む",
         previousTab: "前のタブ",
         nextTab: "次のタブ",
         splitPaneRight: "右にペインを分割",

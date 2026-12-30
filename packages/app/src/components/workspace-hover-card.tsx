@@ -35,6 +35,8 @@ import { openExternalUrl } from "@/utils/open-external-url";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { WorkspaceHoverTabs } from "@/components/workspace-hover-tabs";
+import { workspaceRef } from "@/workspace/ref";
 import { useHosts } from "@/runtime/host-runtime";
 import {
   COUNTED_CHECK_PRESENTATIONS,
@@ -45,7 +47,7 @@ import { formatCheckPresentationCountsLabel } from "@/git/check-presentation-cop
 import { CheckPresentationIcon, getCheckPresentationTone } from "@/git/check-presentation.view";
 import { buildForgeChecksUrl } from "@/git/forge-url";
 
-const HOVER_CARD_WIDTH = 260;
+const HOVER_CARD_WIDTH = 320;
 
 interface WorkspaceHoverCardProps {
   workspace: SidebarWorkspaceEntry;
@@ -78,13 +80,21 @@ export function WorkspaceHoverCard({
         testID="workspace-hover-card"
         style={styles.card}
       >
-        <WorkspaceHoverCardContent workspace={workspace} prHint={prHint} />
+        {(close) => (
+          <>
+            <WorkspaceHoverMetadata workspace={workspace} prHint={prHint} />
+            <WorkspaceHoverTabs
+              workspace={workspaceRef(workspace.serverId, workspace.workspaceId)}
+              close={close}
+            />
+          </>
+        )}
       </HoverCardContent>
     </HoverCard>
   );
 }
 
-function WorkspaceHoverCardContent({
+function WorkspaceHoverMetadata({
   workspace,
   prHint,
 }: {

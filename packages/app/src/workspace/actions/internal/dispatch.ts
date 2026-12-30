@@ -19,6 +19,7 @@ const DECLINED: ActionDeclined = { handled: false };
 export interface WorkspaceActionHost {
   /** The tab that shows now: the top sheet's tab, else the focused pane's active tab. */
   readFocusedTabId(): string | null;
+  navigateHistory(direction: -1 | 1): void;
   openPullRequest(input: { isCompact: boolean; destination: PullRequestOpenLocation }): void;
   openTargetBeside(target: WorkspaceTabTarget): void;
   toggleFocusMode(): void;
@@ -178,6 +179,8 @@ const ALWAYS_AVAILABLE_ACTIONS: Readonly<Record<string, WorkspaceActionHandler>>
   },
   "paseo.workspace.tab.previous": (ctx) => revealAdjacentTab(ctx, -1),
   "paseo.workspace.tab.next": (ctx) => revealAdjacentTab(ctx, 1),
+  "paseo.workspace.history.back": ({ host }) => host.navigateHistory(-1),
+  "paseo.workspace.history.forward": ({ host }) => host.navigateHistory(1),
 
   "paseo.workspace.tab.target.agent": ({ commands, focusedPane }) => {
     commands.create.draft({ paneId: focusedPane.pane?.id });

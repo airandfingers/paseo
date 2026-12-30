@@ -15,6 +15,7 @@ import { openWorkspacePullRequest } from "@/workspace-tabs/open-supporting-view"
 import { useWorkspaceDirectory } from "@/stores/session-store-hooks";
 import { useWorkspaceRef, useWorkspaceScreenModel } from "@/workspace/context";
 import { useWorkspaceFileActions } from "@/workspace/file-actions";
+import { navigateTabHistory, useRecordTabVisit } from "@/workspace/tab-history";
 import {
   dispatchWorkspaceAction,
   WORKSPACE_ACTION_GROUPS,
@@ -93,9 +94,11 @@ function BoundWorkspaceActions({
   const pullRequestOpenLocation = useSettings((settings) => settings.pullRequestOpenLocation);
   const toggleFocusMode = usePanelStore((state) => state.toggleFocusMode);
   const workspaceKey = workspace.key;
+  useRecordTabVisit(workspaceKey, enabled ? focusedPane.activeTabId : null);
 
   const host: WorkspaceActionHost = {
     readFocusedTabId: () => readFocusedTabIdNow(workspaceKey),
+    navigateHistory: navigateTabHistory,
     canReopenClosedTab: () => canReopenClosedWorkspaceTabNow(workspaceKey),
     openPullRequest: ({ isCompact: compact, destination }) => {
       openWorkspacePullRequest({ isCompact: compact, workspaceKey, destination });

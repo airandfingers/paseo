@@ -135,6 +135,7 @@ function setup(overrides: Partial<WorkspaceActionContext> = {}) {
   const sidebarState = { agentList: true, explorer: true };
   const host: WorkspaceActionHost = {
     readFocusedTabId: () => "focused-tab",
+    navigateHistory: record("host.navigateHistory"),
     canReopenClosedTab: () => true,
     openPullRequest: record("host.openPullRequest"),
     openTargetBeside: record("host.openTargetBeside"),
@@ -195,6 +196,16 @@ describe("workspace actions", () => {
   });
 
   describe("tabs", () => {
+    it("moves through visit history independently of the tab strip", () => {
+      const { run } = setup();
+      expect(run("paseo.workspace.history.back").calls).toEqual([
+        { name: "host.navigateHistory", args: [-1] },
+      ]);
+      expect(run("paseo.workspace.history.forward").calls).toEqual([
+        { name: "host.navigateHistory", args: [1] },
+      ]);
+    });
+
     it("creates a terminal and opens the new-tab menu in the focused pane", () => {
       const { run } = setup();
       expect(run("paseo.workspace.terminal.new").calls).toEqual([

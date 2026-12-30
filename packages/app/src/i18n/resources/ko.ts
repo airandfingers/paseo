@@ -638,6 +638,7 @@ export const ko: TranslationResources = {
     },
     hoverCard: {
       scriptsAccessibility: "워크스페이스 스크립트",
+      recentTabs: "최근 탭",
       copyPath: "경로 복사",
       copyBranchName: "브랜치 이름 복사",
       copied: "복사됨",
@@ -3824,6 +3825,8 @@ export const ko: TranslationResources = {
         jumpToTab: "탭으로 이동",
         previousWorkspace: "이전 워크스페이스",
         nextWorkspace: "다음 워크스페이스",
+        goBack: "뒤로 가기",
+        goForward: "앞으로 가기",
         previousTab: "이전 탭",
         nextTab: "다음 탭",
         splitPaneRight: "창을 오른쪽으로 분할",

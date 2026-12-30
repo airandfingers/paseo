@@ -232,6 +232,32 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
     combo: "Alt+Shift+Digit",
     when: { desktop: false, commandCenter: false },
   },
+  // --- Workspace history ---
+  // Cmd+arrows move the caret to line boundaries. Adding Ctrl works while composing.
+  {
+    id: "workspace-history-back-cmd-left-mac",
+    actionId: "paseo.workspace.history.back",
+    combo: "Cmd+ArrowLeft",
+    when: { mac: true, commandCenter: false, editable: false, terminal: false },
+  },
+  {
+    id: "workspace-history-forward-cmd-right-mac",
+    actionId: "paseo.workspace.history.forward",
+    combo: "Cmd+ArrowRight",
+    when: { mac: true, commandCenter: false, editable: false, terminal: false },
+  },
+  {
+    id: "workspace-history-back-cmd-ctrl-left-mac",
+    actionId: "paseo.workspace.history.back",
+    combo: "Cmd+Ctrl+ArrowLeft",
+    when: { mac: true, commandCenter: false },
+  },
+  {
+    id: "workspace-history-forward-cmd-ctrl-right-mac",
+    actionId: "paseo.workspace.history.forward",
+    combo: "Cmd+Ctrl+ArrowRight",
+    when: { mac: true, commandCenter: false },
+  },
   // --- Workspace relative navigation ---
   {
     id: "workspace-navigate-relative-cmd-left-mac",
@@ -339,6 +365,18 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
     actionId: "paseo.workspace.tab.next",
     combo: "Alt+Shift+]",
     when: { mac: true, desktop: false, commandCenter: false },
+  },
+  {
+    id: "workspace-tab-navigate-relative-cmd-alt-left-mac",
+    actionId: "paseo.workspace.tab.previous",
+    combo: "Cmd+Alt+ArrowLeft",
+    when: { mac: true, commandCenter: false },
+  },
+  {
+    id: "workspace-tab-navigate-relative-cmd-alt-right-mac",
+    actionId: "paseo.workspace.tab.next",
+    combo: "Cmd+Alt+ArrowRight",
+    when: { mac: true, commandCenter: false },
   },
   // --- Pane management (mac only, except maximize) ---
   {

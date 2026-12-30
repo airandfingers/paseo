@@ -6,11 +6,12 @@ import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
 import { prepareWorkspaceTab, type PrepareWorkspaceTabDeps } from "@/utils/prepare-workspace-tab";
 import type { OpenWorkspaceTabInput } from "@/stores/workspace-layout-store";
 import type { WorkspaceTabPlacement } from "@/stores/workspace-layout-actions";
-import { parseWorkspaceRef, type WorkspaceRef } from "@/workspace/ref";
+import { parseWorkspaceRef, workspaceRef, type WorkspaceRef } from "@/workspace/ref";
 
 export interface NavigateToWorkspaceInput {
   serverId: string;
   workspaceId: string;
+  existingTabId?: string;
   target?: WorkspaceTabTarget;
   surface?: "sidebar";
   pin?: boolean;
@@ -55,7 +56,9 @@ export function navigateToWorkspace(
     deps.revealTab(request.workspaceKey, tabId);
     return tabId;
   };
-  if (input.target) {
+  if (input.existingTabId) {
+    deps.revealTab(workspaceRef(input.serverId, input.workspaceId).key, input.existingTabId);
+  } else if (input.target) {
     prepareWorkspaceTab({ ...input, target: input.target }, { openTab });
   } else {
     deps.revealWorkspace(

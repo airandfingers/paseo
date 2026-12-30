@@ -33,6 +33,8 @@ export const CORE_ACTIONS: readonly CoreActionDefinition[] = [
   { id: "paseo.workspace.project.pick", title: "Switch project" },
 
   // Workspace
+  { id: "paseo.workspace.history.back", title: "Go back", context: "workspace" },
+  { id: "paseo.workspace.history.forward", title: "Go forward", context: "workspace" },
   { id: "paseo.workspace.archive", title: "Archive workspace", context: "workspace" },
   { id: "paseo.workspace.archive.undo", title: "Undo archive workspace" },
   { id: "paseo.workspace.pin", title: "Pin chat", context: "workspace" },
